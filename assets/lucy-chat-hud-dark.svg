@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.14em; }
+      .bus-down { stroke-dasharray: 28 180 8 110; animation: flowDown 9.5s linear infinite; }
+      .bus-up { stroke-dasharray: 22 170 6 125; animation: flowUp 11.5s linear infinite; }
+      .pulse-slow { animation: breathe 3.4s ease-in-out infinite; }
+      .pulse-fast { animation: breathe 1.7s ease-in-out infinite; }
+      .cell-1 { animation: cellWave 2.1s ease-in-out 0s infinite; }
+      .cell-2 { animation: cellWave 2.1s ease-in-out 0.35s infinite; }
+      .cell-3 { animation: cellWave 2.1s ease-in-out 0.7s infinite; }
+      .reticle-cw { transform-box: fill-box; transform-origin: center; animation: spinCw 20s linear infinite; }
+      .reticle-ccw { transform-box: fill-box; transform-origin: center; animation: spinCcw 14s linear infinite; }
+      .eq1 { transform-box: fill-box; transform-origin: left center; animation: eqX 1.5s ease-in-out infinite; }
+      .eq2 { transform-box: fill-box; transform-origin: left center; animation: eqX 1.15s ease-in-out 0.2s infinite; }
+      .eq3 { transform-box: fill-box; transform-origin: left center; animation: eqX 1.8s ease-in-out 0.4s infinite; }
+      .eq4 { transform-box: fill-box; transform-origin: left center; animation: eqX 1.35s ease-in-out 0.1s infinite; }
+      .eq5 { transform-box: fill-box; transform-origin: left center; animation: eqX 1.65s ease-in-out 0.35s infinite; }
+      .crown-l { stroke-dasharray: 34 150; animation: crownFlowL 4.4s ease-in-out infinite; }
+      .crown-r { stroke-dasharray: 34 150; animation: crownFlowR 4.4s ease-in-out infinite; }
+      .visor-scan { animation: scanY 14s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes flowDown { from { stroke-dashoffset: 326; } to { stroke-dashoffset: 0; } }
+      @keyframes flowUp { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 323; } }
+      @keyframes breathe { 0%, 100% { opacity: 0.32; } 50% { opacity: 1; } }
+      @keyframes cellWave { 0%, 100% { opacity: 0.26; } 50% { opacity: 1; } }
+      @keyframes spinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes spinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes eqX { 0%, 100% { transform: scaleX(0.32); } 50% { transform: scaleX(1); } }
+      @keyframes crownFlowL { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 184; } }
+      @keyframes crownFlowR { from { stroke-dashoffset: 184; } to { stroke-dashoffset: 0; } }
+      @keyframes scanY {
+        0% { transform: translateY(-48px); opacity: 0; }
+        8% { opacity: 1; }
+        82% { opacity: 0.85; }
+        94%, 100% { transform: translateY(100vh); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bus-down, .bus-up, .pulse-slow, .pulse-fast, .cell-1, .cell-2, .cell-3, .reticle-cw, .reticle-ccw, .eq1, .eq2, .eq3, .eq4, .eq5, .crown-l, .crown-r, .visor-scan { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="chatScanDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CE8F9" stop-opacity="0" />
+      <stop offset="85%" stop-color="#7CE8F9" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#7CE8F9" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="railFadeDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7CE8F9" stop-opacity="0.14" />
+      <stop offset="22%" stop-color="#7CE8F9" stop-opacity="0.32" />
+      <stop offset="78%" stop-color="#C4B5FD" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="dockGlowL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7CE8F9" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#7CE8F9" stop-opacity="0.58" />
+    </linearGradient>
+    <linearGradient id="dockGlowR" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#F472B6" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#F472B6" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+
+  <!-- Ultra-subtle neural visor optical sweep -->
+  <g class="visor-scan">
+    <rect x="2%" y="0" width="96%" height="42" fill="url(#chatScanDark)" />
+    <line x1="2%" y1="42" x2="98%" y2="42" stroke="#7CE8F9" stroke-opacity="0.18" stroke-width="1" />
+  </g>
+
+  <!-- LEFT FULL-HEIGHT NEURAL BUS RAIL (strictly inside outer 3rem gutter: x=10..34) -->
+  <line x1="12" y1="22" x2="12" y2="96%" stroke="url(#railFadeDark)" stroke-width="1" />
+  <line x1="12" y1="22" x2="12" y2="96%" stroke="#7CE8F9" stroke-opacity="0.82" stroke-width="1.6" stroke-linecap="round" class="bus-down" />
+  <line x1="16" y1="76" x2="16" y2="84%" stroke="#7CE8F9" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="2 10" />
+
+  <!-- RIGHT FULL-HEIGHT NEURAL BUS RAIL -->
+  <svg x="100%" y="0" width="1" height="100%" overflow="visible">
+    <line x1="-12" y1="22" x2="-12" y2="96%" stroke="url(#railFadeDark)" stroke-width="1" />
+    <line x1="-12" y1="22" x2="-12" y2="96%" stroke="#F472B6" stroke-opacity="0.78" stroke-width="1.6" stroke-linecap="round" class="bus-up" />
+    <line x1="-16" y1="76" x2="-16" y2="84%" stroke="#F472B6" stroke-opacity="0.15" stroke-width="1" stroke-dasharray="2 10" />
+  </svg>
+
+  <!-- TOP-LEFT KIROSHI CORNER ANCHOR -->
+  <g>
+    <path d="M 12 72 L 12 22 L 22 12 L 124 12" fill="none" stroke="#7CE8F9" stroke-opacity="0.58" stroke-width="1.4" />
+    <circle cx="24" cy="24" r="3" fill="#7CE8F9" class="pulse-fast" />
+    <circle cx="24" cy="24" r="6.5" fill="none" stroke="#7CE8F9" stroke-opacity="0.4" stroke-width="1" class="pulse-slow" />
+    <text x="36" y="27" fill="#7CE8F9" fill-opacity="0.62" font-size="9" class="mono">NEURAL.LINK // ACTIVE</text>
+    <g transform="translate(18, 42)" fill="#7CE8F9" fill-opacity="0.68">
+      <rect x="0" y="0" width="13" height="2.2" rx="1" class="eq1" />
+      <rect x="0" y="5" width="15" height="2.2" rx="1" fill="#C4B5FD" class="eq2" />
+      <rect x="0" y="10" width="11" height="2.2" rx="1" fill="#F472B6" class="eq3" />
+      <rect x="0" y="15" width="14" height="2.2" rx="1" class="eq4" />
+      <rect x="0" y="20" width="10" height="2.2" rx="1" fill="#C4B5FD" class="eq5" />
+    </g>
+  </g>
+
+  <!-- TOP-RIGHT KIROSHI CORNER ANCHOR -->
+  <svg x="100%" y="0" width="1" height="1" overflow="visible">
+    <path d="M -12 72 L -12 22 L -22 12 L -124 12" fill="none" stroke="#F472B6" stroke-opacity="0.55" stroke-width="1.4" />
+    <text x="-38" y="27" text-anchor="end" fill="#F472B6" fill-opacity="0.64" font-size="9" class="mono">ICE // BYPASS</text>
+    <g transform="translate(-26, 52)">
+      <circle cx="0" cy="0" r="9.5" fill="none" stroke="#7CE8F9" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4 2 4" class="reticle-cw" />
+      <circle cx="0" cy="0" r="5.5" fill="none" stroke="#F472B6" stroke-opacity="0.62" stroke-width="1" stroke-dasharray="10 8" class="reticle-ccw" />
+      <circle cx="0" cy="0" r="1.5" fill="#7CE8F9" class="pulse-fast" />
+    </g>
+  </svg>
+
+  <!-- MID-LEFT OPTICAL ALIGNMENT RETICLE -->
+  <svg x="0" y="46%" width="1" height="1" overflow="visible">
+    <g stroke="#7CE8F9" stroke-opacity="0.42" stroke-width="1">
+      <line x1="12" y1="-40" x2="19" y2="-40" />
+      <line x1="12" y1="-20" x2="16" y2="-20" />
+      <line x1="12" y1="0" x2="21" y2="0" stroke="#7CE8F9" stroke-opacity="0.82" stroke-width="1.4" />
+      <line x1="12" y1="20" x2="16" y2="20" />
+      <line x1="12" y1="40" x2="19" y2="40" />
+    </g>
+    <polygon points="24,-4 29,0 24,4" fill="#7CE8F9" fill-opacity="0.65" class="pulse-slow" />
+  </svg>
+
+  <!-- MID-RIGHT OPTICAL ALIGNMENT RETICLE -->
+  <svg x="100%" y="46%" width="1" height="1" overflow="visible">
+    <g stroke="#F472B6" stroke-opacity="0.42" stroke-width="1">
+      <line x1="-12" y1="-40" x2="-19" y2="-40" />
+      <line x1="-12" y1="-20" x2="-16" y2="-20" />
+      <line x1="-12" y1="0" x2="-21" y2="0" stroke="#F472B6" stroke-opacity="0.8" stroke-width="1.4" />
+      <line x1="-12" y1="20" x2="-16" y2="20" />
+      <line x1="-12" y1="40" x2="-19" y2="40" />
+    </g>
+    <polygon points="-24,-4 -29,0 -24,4" fill="#F472B6" fill-opacity="0.65" class="pulse-slow" />
+  </svg>
+
+  <!-- ========================================================================= -->
+  <!-- TALL COMPOSER DOCKING CRADLE + CONSTANT BOTTOM NEON UNDERGLOW (NO CLIP!) -->
+  <!-- ========================================================================= -->
+
+  <!-- BOTTOM-LEFT COMPOSER DOCKING FLANK (strictly inside x=6..38px gutter, tall -182..-6) -->
+  <svg x="0" y="100%" width="1" height="1" overflow="visible">
+    <path d="M 10 -182 L 10 -16 L 19 -6 L 40 -6" fill="none" stroke="#7CE8F9" stroke-opacity="0.82" stroke-width="1.6" />
+    <path d="M 10 -182 L 22 -182 L 30 -172" fill="none" stroke="#FF2E88" stroke-opacity="0.68" stroke-width="1.3" />
+    <!-- 3 multi-height neural jacks feeding into composer left wall -->
+    <path d="M 10 -132 L 24 -132 L 34 -124" fill="none" stroke="url(#dockGlowL)" stroke-width="1.4" />
+    <path d="M 10 -86 L 26 -86 L 35 -78" fill="none" stroke="url(#dockGlowL)" stroke-width="1.7" />
+    <path d="M 10 -44 L 25 -44 L 35 -38" fill="none" stroke="url(#dockGlowL)" stroke-width="1.5" />
+    <circle cx="35" cy="-78" r="2.8" fill="#7CE8F9" class="pulse-fast" />
+    <circle cx="35" cy="-38" r="2.4" fill="#FF2E88" class="pulse-slow" />
+    <!-- Cascading 3-cell neural charge indicator -->
+    <g transform="translate(17, -166)">
+      <rect x="0" y="0" width="13" height="3.2" rx="1" fill="#7CE8F9" class="cell-1" />
+      <rect x="0" y="6" width="15" height="3.2" rx="1" fill="#C4B5FD" class="cell-2" />
+      <rect x="0" y="12" width="11" height="3.2" rx="1" fill="#FF2E88" class="cell-3" />
+    </g>
+    <text x="0" y="0" transform="translate(26, -96) rotate(-90)" fill="#7CE8F9" fill-opacity="0.78" font-size="8" class="mono">JACK.IN</text>
+  </svg>
+
+  <!-- BOTTOM-RIGHT COMPOSER DOCKING FLANK (strictly inside x=-38..-6px gutter, tall -182..-6) -->
+  <svg x="100%" y="100%" width="1" height="1" overflow="visible">
+    <path d="M -10 -182 L -10 -16 L -19 -6 L -40 -6" fill="none" stroke="#FF2E88" stroke-opacity="0.8" stroke-width="1.6" />
+    <path d="M -10 -182 L -22 -182 L -30 -172" fill="none" stroke="#7CE8F9" stroke-opacity="0.65" stroke-width="1.3" />
+    <!-- 3 multi-height neural uplink conduits -->
+    <path d="M -10 -132 L -24 -132 L -34 -124" fill="none" stroke="url(#dockGlowR)" stroke-width="1.4" />
+    <path d="M -10 -86 L -26 -86 L -35 -78" fill="none" stroke="url(#dockGlowR)" stroke-width="1.7" />
+    <path d="M -10 -44 L -25 -44 L -35 -38" fill="none" stroke="url(#dockGlowR)" stroke-width="1.5" />
+    <circle cx="-35" cy="-78" r="2.8" fill="#FF2E88" class="pulse-fast" />
+    <circle cx="-35" cy="-38" r="2.4" fill="#7CE8F9" class="pulse-slow" />
+    <!-- Mini rotating cyberdeck uplink rotor -->
+    <g transform="translate(-24, -154)">
+      <circle cx="0" cy="0" r="8.2" fill="none" stroke="#7CE8F9" stroke-opacity="0.58" stroke-width="1" stroke-dasharray="5 3" class="reticle-cw" />
+      <circle cx="0" cy="0" r="4.4" fill="none" stroke="#FF2E88" stroke-opacity="0.82" stroke-width="1.1" class="reticle-ccw" />
+      <circle cx="0" cy="0" r="1.5" fill="#FCEE0A" class="pulse-fast" />
+    </g>
+    <text x="0" y="0" transform="translate(-26, -120) rotate(90)" fill="#FF2E88" fill-opacity="0.78" font-size="8" class="mono">2076</text>
+  </svg>
+
+  <!-- UNDER-COMPOSER CONSTANT HOLOGRAPHIC NEON UNDERGLOW RAIL (never covered by tall input!) -->
+  <svg x="50%" y="100%" width="1" height="1" overflow="visible">
+    <line x1="-260" y1="-4" x2="-10" y2="-4" stroke="#7CE8F9" stroke-opacity="0.3" stroke-width="1.2" />
+    <line x1="-260" y1="-4" x2="-10" y2="-4" stroke="#7CE8F9" stroke-opacity="0.92" stroke-width="2" stroke-linecap="round" class="crown-l" />
+    <line x1="10" y1="-4" x2="260" y2="-4" stroke="#FF2E88" stroke-opacity="0.3" stroke-width="1.2" />
+    <line x1="10" y1="-4" x2="260" y2="-4" stroke="#FF2E88" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round" class="crown-r" />
+    <polygon points="0,-7 5,-4 0,-1 -5,-4" fill="#FCEE0A" fill-opacity="0.85" class="pulse-fast" />
+  </svg>
+</svg>

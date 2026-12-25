@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="lucyPrism" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#7CE8F9" />
+      <stop offset="52%" stop-color="#C4B5FD" />
+      <stop offset="100%" stop-color="#F472B6" />
+    </linearGradient>
+    <linearGradient id="moonRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E6EDF7" />
+      <stop offset="100%" stop-color="#7CE8F9" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#1E2949" />
+      <stop offset="100%" stop-color="#0A0E1A" />
+    </radialGradient>
+  </defs>
+  <!-- 10% breathing margin baked in: badge sits within [14..114] -->
+  <circle cx="64" cy="64" r="49" fill="url(#coreGlow)" stroke="url(#lucyPrism)" stroke-width="3.2" />
+  <!-- Delicate orbital ring -->
+  <ellipse cx="64" cy="64" rx="40" ry="15" transform="rotate(-24 64 64)" fill="none" stroke="#7CE8F9" stroke-opacity="0.45" stroke-width="1.6" />
+  <!-- Crescent moon -->
+  <path d="M 73 34 A 28 28 0 1 0 92 80 A 22 22 0 1 1 73 34 Z" fill="url(#moonRim)" />
+  <!-- Iridescent Netrunner prism star -->
+  <path d="M 80 39 L 83.2 48.8 L 93 52 L 83.2 55.2 L 80 65 L 76.8 55.2 L 67 52 L 76.8 48.8 Z" fill="url(#lucyPrism)" />
+  <!-- Accent spark -->
+  <circle cx="88" cy="37" r="2.6" fill="#F472B6" />
+</svg>

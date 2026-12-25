@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Runtime state & temp files
+state/.last_tool_sfx
+*.tmp
+assets/custom-*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.14em; }
+      .bus-down { stroke-dasharray: 42 110 14 70; animation: flowDown 3.2s linear infinite; }
+      .bus-up { stroke-dasharray: 36 105 12 75; animation: flowUp 3.6s linear infinite; }
+      .pulse-slow { animation: breathe 1.4s ease-in-out infinite; }
+      .pulse-fast { animation: breathe 0.75s ease-in-out infinite; }
+      .cell-1 { animation: cellWave 0.9s ease-in-out 0s infinite; }
+      .cell-2 { animation: cellWave 0.9s ease-in-out 0.15s infinite; }
+      .cell-3 { animation: cellWave 0.9s ease-in-out 0.3s infinite; }
+      .reticle-cw { transform-box: fill-box; transform-origin: center; animation: spinCw 5.5s linear infinite; }
+      .reticle-ccw { transform-box: fill-box; transform-origin: center; animation: spinCcw 3.8s linear infinite; }
+      .eq1 { transform-box: fill-box; transform-origin: left center; animation: eqX 0.55s ease-in-out infinite; }
+      .eq2 { transform-box: fill-box; transform-origin: left center; animation: eqX 0.42s ease-in-out 0.1s infinite; }
+      .eq3 { transform-box: fill-box; transform-origin: left center; animation: eqX 0.65s ease-in-out 0.2s infinite; }
+      .eq4 { transform-box: fill-box; transform-origin: left center; animation: eqX 0.48s ease-in-out 0.05s infinite; }
+      .eq5 { transform-box: fill-box; transform-origin: left center; animation: eqX 0.58s ease-in-out 0.15s infinite; }
+      .crown-l { stroke-dasharray: 48 110; animation: crownFlowL 1.6s linear infinite; }
+      .crown-r { stroke-dasharray: 48 110; animation: crownFlowR 1.6s linear infinite; }
+      .visor-scan { animation: scanY 4.8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+      @keyframes flowDown { from { stroke-dashoffset: 236; } to { stroke-dashoffset: 0; } }
+      @keyframes flowUp { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 228; } }
+      @keyframes breathe { 0%, 100% { opacity: 0.32; } 50% { opacity: 0.96; } }
+      @keyframes cellWave { 0%, 100% { opacity: 0.24; } 50% { opacity: 0.95; } }
+      @keyframes spinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes spinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes eqX { 0%, 100% { transform: scaleX(0.28); } 50% { transform: scaleX(1); } }
+      @keyframes crownFlowL { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 158; } }
+      @keyframes crownFlowR { from { stroke-dashoffset: 158; } to { stroke-dashoffset: 0; } }
+      @keyframes scanY {
+        0% { transform: translateY(-56px); opacity: 0; }
+        10% { opacity: 1; }
+        82% { opacity: 0.85; }
+        95%, 100% { transform: translateY(100vh); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bus-down, .bus-up, .pulse-slow, .pulse-fast, .cell-1, .cell-2, .cell-3, .reticle-cw, .reticle-ccw, .eq1, .eq2, .eq3, .eq4, .eq5, .crown-l, .crown-r, .visor-scan { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="ocScanLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BE185D" stop-opacity="0" />
+      <stop offset="82%" stop-color="#BE185D" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#BE185D" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="ocRailLight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BE185D" stop-opacity="0.22" />
+      <stop offset="30%" stop-color="#BE185D" stop-opacity="0.48" />
+      <stop offset="75%" stop-color="#D97706" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#BE185D" stop-opacity="0.32" />
+    </linearGradient>
+    <linearGradient id="ocDockLLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#BE185D" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0.72" />
+    </linearGradient>
+    <linearGradient id="ocDockRLight" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#BE185D" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0.72" />
+    </linearGradient>
+  </defs>
+
+  <g class="visor-scan">
+    <rect x="2%" y="0" width="96%" height="46" fill="url(#ocScanLight)" />
+    <line x1="2%" y1="46" x2="98%" y2="46" stroke="#BE185D" stroke-opacity="0.24" stroke-width="1.2" />
+  </g>
+
+  <line x1="12" y1="22" x2="12" y2="96%" stroke="url(#ocRailLight)" stroke-width="1.3" />
+  <line x1="12" y1="22" x2="12" y2="96%" stroke="#BE185D" stroke-opacity="0.84" stroke-width="2" stroke-linecap="round" class="bus-down" />
+  <line x1="16" y1="76" x2="16" y2="84%" stroke="#D97706" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 8" />
+
+  <svg x="100%" y="0" width="1" height="100%" overflow="visible">
+    <line x1="-12" y1="22" x2="-12" y2="96%" stroke="url(#ocRailLight)" stroke-width="1.3" />
+    <line x1="-12" y1="22" x2="-12" y2="96%" stroke="#D97706" stroke-opacity="0.82" stroke-width="2" stroke-linecap="round" class="bus-up" />
+    <line x1="-16" y1="76" x2="-16" y2="84%" stroke="#BE185D" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="3 8" />
+  </svg>
+
+  <g>
+    <path d="M 12 72 L 12 22 L 22 12 L 164 12" fill="none" stroke="#BE185D" stroke-opacity="0.78" stroke-width="1.6" />
+    <circle cx="24" cy="24" r="3.4" fill="#BE185D" class="pulse-fast" />
+    <circle cx="24" cy="24" r="7.5" fill="none" stroke="#D97706" stroke-opacity="0.62" stroke-width="1.2" class="pulse-slow" />
+    <text x="36" y="27" fill="#BE185D" fill-opacity="0.88" font-size="9" class="mono">OVERCLOCK // BREACHING</text>
+    <g transform="translate(18, 42)" fill="#BE185D" fill-opacity="0.8">
+      <rect x="0" y="0" width="14" height="2.4" rx="1" class="eq1" />
+      <rect x="0" y="5" width="16" height="2.4" rx="1" fill="#D97706" class="eq2" />
+      <rect x="0" y="10" width="12" height="2.4" rx="1" class="eq3" />
+      <rect x="0" y="15" width="15" height="2.4" rx="1" fill="#0E7490" class="eq4" />
+      <rect x="0" y="20" width="13" height="2.4" rx="1" fill="#D97706" class="eq5" />
+    </g>
+  </g>
+
+  <svg x="100%" y="0" width="1" height="1" overflow="visible">
+    <path d="M -12 72 L -12 22 L -22 12 L -144 12" fill="none" stroke="#D97706" stroke-opacity="0.72" stroke-width="1.6" />
+    <text x="-38" y="27" text-anchor="end" fill="#BE185D" fill-opacity="0.88" font-size="9" class="mono">RAM // OVERDRIVE</text>
+    <g transform="translate(-26, 52)">
+      <circle cx="0" cy="0" r="10" fill="none" stroke="#D97706" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="6 3 2 3" class="reticle-cw" />
+      <circle cx="0" cy="0" r="5.8" fill="none" stroke="#BE185D" stroke-opacity="0.82" stroke-width="1.2" stroke-dasharray="10 6" class="reticle-ccw" />
+      <circle cx="0" cy="0" r="1.8" fill="#BE185D" class="pulse-fast" />
+    </g>
+  </svg>
+
+  <svg x="0" y="46%" width="1" height="1" overflow="visible">
+    <g stroke="#BE185D" stroke-opacity="0.58" stroke-width="1.1">
+      <line x1="12" y1="-40" x2="20" y2="-40" />
+      <line x1="12" y1="-20" x2="17" y2="-20" />
+      <line x1="12" y1="0" x2="23" y2="0" stroke="#D97706" stroke-opacity="0.88" stroke-width="1.6" />
+      <line x1="12" y1="20" x2="17" y2="20" />
+      <line x1="12" y1="40" x2="20" y2="40" />
+    </g>
+    <polygon points="24,-4.5 30,0 24,4.5" fill="#BE185D" fill-opacity="0.85" class="pulse-fast" />
+  </svg>
+
+  <svg x="100%" y="46%" width="1" height="1" overflow="visible">
+    <g stroke="#BE185D" stroke-opacity="0.58" stroke-width="1.1">
+      <line x1="-12" y1="-40" x2="-20" y2="-40" />
+      <line x1="-12" y1="-20" x2="-17" y2="-20" />
+      <line x1="-12" y1="0" x2="-23" y2="0" stroke="#D97706" stroke-opacity="0.88" stroke-width="1.6" />
+      <line x1="-12" y1="20" x2="-17" y2="20" />
+      <line x1="-12" y1="40" x2="-20" y2="40" />
+    </g>
+    <polygon points="-24,-4.5 -30,0 -24,4.5" fill="#BE185D" fill-opacity="0.85" class="pulse-fast" />
+  </svg>
+
+  <svg x="0" y="100%" width="1" height="1" overflow="visible">
+    <path d="M 10 -182 L 10 -16 L 19 -6 L 40 -6" fill="none" stroke="#BE185D" stroke-opacity="0.88" stroke-width="1.8" />
+    <path d="M 10 -182 L 22 -182 L 30 -172" fill="none" stroke="#D97706" stroke-opacity="0.78" stroke-width="1.4" />
+    <path d="M 10 -132 L 24 -132 L 34 -124" fill="none" stroke="url(#ocDockLLight)" stroke-width="1.6" />
+    <path d="M 10 -86 L 26 -86 L 35 -78" fill="none" stroke="url(#ocDockLLight)" stroke-width="2" />
+    <path d="M 10 -44 L 25 -44 L 35 -38" fill="none" stroke="url(#ocDockLLight)" stroke-width="1.7" />
+    <circle cx="35" cy="-78" r="3" fill="#BE185D" class="pulse-fast" />
+    <circle cx="35" cy="-38" r="2.5" fill="#D97706" class="pulse-fast" />
+    <g transform="translate(17, -166)">
+      <rect x="0" y="0" width="13" height="3.4" rx="1" fill="#D97706" class="cell-1" />
+      <rect x="0" y="6" width="15" height="3.4" rx="1" fill="#BE185D" class="cell-2" />
+      <rect x="0" y="12" width="11" height="3.4" rx="1" fill="#0E7490" class="cell-3" />
+    </g>
+    <text x="0" y="0" transform="translate(26, -94) rotate(-90)" fill="#BE185D" fill-opacity="0.88" font-size="8" class="mono">BREACH</text>
+  </svg>
+
+  <svg x="100%" y="100%" width="1" height="1" overflow="visible">
+    <path d="M -10 -182 L -10 -16 L -19 -6 L -40 -6" fill="none" stroke="#D97706" stroke-opacity="0.84" stroke-width="1.8" />
+    <path d="M -10 -182 L -22 -182 L -30 -172" fill="none" stroke="#BE185D" stroke-opacity="0.78" stroke-width="1.4" />
+    <path d="M -10 -132 L -24 -132 L -34 -124" fill="none" stroke="url(#ocDockRLight)" stroke-width="1.6" />
+    <path d="M -10 -86 L -26 -86 L -35 -78" fill="none" stroke="url(#ocDockRLight)" stroke-width="2" />
+    <path d="M -10 -44 L -25 -44 L -35 -38" fill="none" stroke="url(#ocDockRLight)" stroke-width="1.7" />
+    <circle cx="-35" cy="-78" r="3" fill="#D97706" class="pulse-fast" />
+    <circle cx="-35" cy="-38" r="2.5" fill="#BE185D" class="pulse-fast" />
+    <g transform="translate(-24, -154)">
+      <circle cx="0" cy="0" r="8.6" fill="none" stroke="#D97706" stroke-opacity="0.72" stroke-width="1.2" stroke-dasharray="5 3" class="reticle-cw" />
+      <circle cx="0" cy="0" r="4.6" fill="none" stroke="#BE185D" stroke-opacity="0.88" stroke-width="1.2" class="reticle-ccw" />
+      <circle cx="0" cy="0" r="1.7" fill="#BE185D" class="pulse-fast" />
+    </g>
+    <text x="0" y="0" transform="translate(-26, -120) rotate(90)" fill="#D97706" fill-opacity="0.88" font-size="8" class="mono">SYNC</text>
+  </svg>
+
+  <svg x="50%" y="100%" width="1" height="1" overflow="visible">
+    <line x1="-260" y1="-4" x2="-10" y2="-4" stroke="#BE185D" stroke-opacity="0.34" stroke-width="1.4" />
+    <line x1="-260" y1="-4" x2="-10" y2="-4" stroke="#D97706" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" class="crown-l" />
+    <line x1="10" y1="-4" x2="260" y2="-4" stroke="#BE185D" stroke-opacity="0.34" stroke-width="1.4" />
+    <line x1="10" y1="-4" x2="260" y2="-4" stroke="#BE185D" stroke-opacity="0.9" stroke-width="2.2" stroke-linecap="round" class="crown-r" />
+    <polygon points="0,-8 6,-4 0,0 -6,-4" fill="#BE185D" class="pulse-fast" />
+  </svg>
+</svg>

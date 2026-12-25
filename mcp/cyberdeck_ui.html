@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lucy 2077 Neural Cyberdeck</title>
+  <style>
+    :root {
+      --bg: var(--color-background-primary, #0A0E1A);
+      --card: var(--color-background-secondary, #121829);
+      --card2: var(--color-background-tertiary, #172038);
+      --fg: var(--color-text-primary, #E6EDF7);
+      --muted: var(--color-text-secondary, #8E9EC2);
+      --border: var(--color-border-primary, rgba(124, 232, 249, 0.25));
+      --cyan: #7CE8F9;
+      --pink: #F472B6;
+      --violet: #C4B5FD;
+      --yellow: #FCEE0A;
+      --hotpink: #FF2E88;
+    }
+    html.light, html[data-theme="light"] {
+      --bg: var(--color-background-primary, #F4F7FC);
+      --card: var(--color-background-secondary, #FFFFFF);
+      --card2: var(--color-background-tertiary, #EBF0F9);
+      --fg: var(--color-text-primary, #141C2F);
+      --muted: var(--color-text-secondary, #5A6785);
+      --border: var(--color-border-primary, rgba(14, 116, 144, 0.22));
+      --cyan: #0E7490;
+      --pink: #BE185D;
+      --violet: #6D28D9;
+      --yellow: #D97706;
+      --hotpink: #BE185D;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.08em; }
+    .deck { display: flex; flex-direction: column; gap: 12px; max-width: 720px; margin: 0 auto; }
+
+    /* Header HUD */
+    .hud-header {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 10px 12px 12px;
+    }
+    .hud-header.overclock {
+      border-color: rgba(255, 46, 136, 0.65);
+      box-shadow: 0 0 20px rgba(255, 46, 136, 0.16);
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: rgba(124, 232, 249, 0.1);
+      color: var(--cyan);
+      transition: all 0.2s ease;
+    }
+    .hud-header.overclock .badge {
+      border-color: rgba(255, 46, 136, 0.6);
+      background: rgba(255, 46, 136, 0.14);
+      color: var(--hotpink);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+    /* Live Interactive Neural Canvas */
+    .scope-wrap {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+      background: radial-gradient(circle at 50% 50%, rgba(124, 232, 249, 0.08), transparent 72%);
+    }
+    canvas#neuralScope { width: 100%; height: 100%; display: block; }
+    .scope-hint {
+      position: absolute;
+      left: 8px;
+      bottom: 6px;
+      font-size: 10px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .scope-coord {
+      position: absolute;
+      right: 8px;
+      top: 6px;
+      font-size: 10px;
+      color: var(--cyan);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    /* Section Panels */
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Interactive Cyber Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cyber-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .cyber-btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(124, 232, 249, 0.28);
+      transform: translateY(-1px);
+    }
+    .cyber-btn:active { transform: translateY(0px) scale(0.98); }
+    .cyber-btn.primary {
+      background: linear-gradient(135deg, rgba(124, 232, 249, 0.2), rgba(196, 181, 253, 0.18));
+      border-color: var(--cyan);
+      color: var(--fg);
+    }
+    .cyber-btn.overclock-btn {
+      background: linear-gradient(135deg, rgba(255, 46, 136, 0.22), rgba(252, 238, 10, 0.12));
+      border-color: var(--hotpink);
+    }
+    .cyber-btn.overclock-btn:hover {
+      box-shadow: 0 0 14px rgba(255, 46, 136, 0.35);
+    }
+    .cyber-btn.active {
+      border-color: var(--cyan);
+      background: rgba(124, 232, 249, 0.2);
+      color: var(--cyan);
+    }
+
+    /* Toggles */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--card2);
+      border: 1px solid transparent;
+      transition: border-color 0.16s ease;
+    }
+    .toggle-row:hover { border-color: var(--border); }
+    .toggle-meta { display: flex; flex-direction: column; gap: 1px; }
+    .toggle-label { font-size: 12.5px; font-weight: 600; }
+    .toggle-sub { font-size: 11px; color: var(--muted); }
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--fg);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .switch.on {
+      background: rgba(124, 232, 249, 0.28);
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(124, 232, 249, 0.3);
+    }
+    .switch.on::after {
+      transform: translateX(18px);
+      background: var(--cyan);
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      background: var(--card2);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--pink);
+      background: rgba(244, 114, 182, 0.1);
+      box-shadow: 0 0 14px rgba(244, 114, 182, 0.2);
+    }
+    .notice {
+      font-size: 11.5px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(124, 232, 249, 0.08);
+      color: var(--fg);
+      display: none;
+    }
+    .notice.show { display: block; }
+    .notice.err { border-color: var(--hotpink); background: rgba(255, 46, 136, 0.12); }
+
+    .wp-list { display: flex; flex-direction: column; gap: 6px; font-size: 11.5px; color: var(--muted); }
+    .wp-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(124, 232, 249, 0.04);
+    }
+    .wp-src { color: var(--fg); font-family: ui-monospace, monospace; font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <!-- Top Live Interactive Kiroshi Scope -->
+    <div id="hudHeader" class="hud-header">
+      <div class="hud-top">
+        <div>
+          <div class="mono" style="font-size: 12px; font-weight: 700;">LUCY // KIROSHI CYBERDECK MK.3</div>
+          <div id="lastEventText" class="mono" style="font-size: 10px; color: var(--muted);">NEURAL LINK READY</div>
+        </div>
+        <div id="statusBadge" class="badge mono"><span class="dot"></span><span id="statusLabel">STANDBY</span></div>
+      </div>
+
+      <div class="scope-wrap" id="scopeWrap" title="移动鼠标或点击触发神经脉冲反应">
+        <canvas id="neuralScope"></canvas>
+        <div id="scopeCoord" class="scope-coord mono">X:000 Y:000 // SYNC 99.4%</div>
+        <div class="scope-hint mono">HOVER / CLICK :: TRIGGER NEURAL PULSE</div>
+      </div>
+    </div>
+
+    <div id="noticeBar" class="notice"></div>
+
+    <!-- Neural Feedback & Overclock Controls -->
+    <div class="panel">
+      <div class="panel-title mono">
+        <span>01 // 神经义体交互反馈</span>
+        <button id="btnUiAudio" class="cyber-btn active" style="padding: 3px 8px; font-size: 11px;">面板悬停音: 开</button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-meta">
+          <span class="toggle-label">2077 交互音效（发消息 Jack-In / 回复完成 Sync）</span>
+          <span class="toggle-sub">由官方 hooks.json 在你发送消息与 AI 完成时自动触发</span>
+        </div>
+        <button id="swSound" class="switch on" aria-label="Sound Toggle"></button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-meta">
+          <span class="toggle-label">工具破冰微音效（ICE Pulse）</span>
+          <span class="toggle-sub">AI 调用工具时轻柔滴声反馈（内置 1.8s 防刷屏冷却）</span>
+        </div>
+        <button id="swToolSound" class="switch on" aria-label="Tool Sound Toggle"></button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-meta">
+          <span class="toggle-label">AI 思考自动超频 HUD（洋红超频 ↔ 冰青待机）</span>
+          <span class="toggle-sub">发送消息切洋红/荧黄高速扫描轨道，回复完切回冰青月光</span>
+        </div>
+        <button id="swOverclock" class="switch on" aria-label="Overclock Toggle"></button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnToggleHud" class="cyber-btn overclock-btn">⚡ 手动切换 超频态 / 待机态</button>
+        <button data-sfx="jack_in.wav" class="cyber-btn sfx-btn">🔊 试听 Jack-In</button>
+        <button data-sfx="ice_pulse.wav" class="cyber-btn sfx-btn">🔊 试听 ICE</button>
+        <button data-sfx="sync_complete.wav" class="cyber-btn sfx-btn">🔊 试听 Sync</button>
+      </div>
+    </div>
+
+    <!-- Self-Service Wallpaper Swapper -->
+    <div class="panel">
+      <div class="panel-title mono">
+        <span>02 // 自助换壁纸与透明度调校</span>
+        <div class="btn-row" style="gap: 4px;">
+          <button data-mode="dark" class="cyber-btn mode-tab active" style="padding: 3px 9px; font-size: 11px;">深色 Dark</button>
+          <button data-mode="light" class="cyber-btn mode-tab" style="padding: 3px 9px; font-size: 11px;">浅色 Light</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button data-surf="chat" class="cyber-btn surf-tab active">对话背景 (Chat)</button>
+        <button data-surf="home" class="cyber-btn surf-tab">首页背景 (Home)</button>
+        <button data-surf="chatColumn" class="cyber-btn surf-tab">义体边框 (HUD)</button>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <div style="font-weight: 600; margin-bottom: 4px;">拖拽图片 / 动态 .webp 到这里，或点击直接选择文件</div>
+        <div style="font-size: 11px; color: var(--muted);">支持动态/静态 .webp、.png、.jpg（≤ 4 MiB）与动态 .svg（≤ 512 KiB）</div>
+        <input id="fileInput" type="file" accept=".webp,.png,.jpg,.jpeg,.svg" style="display:none" />
+      </div>
+
+      <div class="btn-row">
+        <button id="btnWinPicker" class="cyber-btn primary">📂 打开 Windows 系统文件窗选壁纸</button>
+        <button id="btnRestore" class="cyber-btn">↺ 一键恢复默认露西动态壁纸</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 7px; padding-top: 4px;">
+        <div class="slider-row">
+          <span>首页壁纸</span>
+          <input id="opHome" type="range" min="0.1" max="1" step="0.02" value="0.96" />
+          <span id="opHomeVal" class="mono">0.96</span>
+        </div>
+        <div class="slider-row">
+          <span>对话背景</span>
+          <input id="opChat" type="range" min="0.1" max="1" step="0.02" value="0.62" />
+          <span id="opChatVal" class="mono">0.62</span>
+        </div>
+        <div class="slider-row">
+          <span>义体边框 HUD</span>
+          <input id="opHud" type="range" min="0.1" max="1" step="0.02" value="0.92" />
+          <span id="opHudVal" class="mono">0.92</span>
+        </div>
+      </div>
+
+      <div id="wpList" class="wp-list"></div>
+    </div>
+  </div>
+
+  <script type="module">
+/*__INLINE_MCP_EXT_APPS_SDK__*/
+
+    // =========================================================
+    // 1. Web Audio API Cyberpunk Tactile Micro-SFX (Hover/Click)
+    // =========================================================
+    let uiAudioOn = true;
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playUiTone(type) {
+      if (!uiAudioOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (type === 'hover') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1180, now);
+        osc.frequency.exponentialRampToValueAtTime(1480, now + 0.032);
+        gain.gain.setValueAtTime(0.025, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.04);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } else if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.075);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'pulse') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(860, now + 0.14);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+    }
+
+    // =========================================================
+    // 2. Live Interactive Neural Oscilloscope Canvas
+    // =========================================================
+    const canvas = document.getElementById('neuralScope');
+    const ctx2d = canvas.getContext('2d');
+    const scopeWrap = document.getElementById('scopeWrap');
+    const scopeCoord = document.getElementById('scopeCoord');
+    let state = null;
+    let selectedMode = 'dark';
+    let selectedSurface = 'chat';
+    let mouseX = 0.5, mouseY = 0.5, mouseIn = false;
+    const ripples = [];
+    let tPhase = 0;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = scopeWrap.getBoundingClientRect();
+      canvas.width = Math.max(200, Math.floor(r.width * dpr));
+      canvas.height = Math.max(90, Math.floor(r.height * dpr));
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    scopeWrap.addEventListener('mousemove', (e) => {
+      const r = scopeWrap.getBoundingClientRect();
+      mouseX = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      mouseY = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      mouseIn = true;
+      const xInt = String(Math.round(mouseX * 999)).padStart(3, '0');
+      const yInt = String(Math.round(mouseY * 999)).padStart(3, '0');
+      const modeLbl = isOverclock() ? 'BREACH 142%' : 'SYNC 99.4%';
+      scopeCoord.textContent = `X:${xInt} Y:${yInt} // ${modeLbl}`;
+    });
+    scopeWrap.addEventListener('mouseleave', () => { mouseIn = false; });
+    scopeWrap.addEventListener('click', (e) => {
+      const r = scopeWrap.getBoundingClientRect();
+      ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 4, alpha: 0.95 });
+      playUiTone('pulse');
+    });
+
+    function isOverclock() {
+      return state?.config?.hudState === 'overclock';
+    }
+
+    function drawScope() {
+      const r = scopeWrap.getBoundingClientRect();
+      const w = r.width, h = r.height;
+      ctx2d.clearRect(0, 0, w, h);
+
+      const oc = isOverclock();
+      const isLight = document.documentElement.classList.contains('light') || document.documentElement.dataset.theme === 'light';
+      const primary = oc ? (isLight ? '#BE185D' : '#FF2E88') : (isLight ? '#0E7490' : '#7CE8F9');
+      const accent  = oc ? (isLight ? '#D97706' : '#FCEE0A') : (isLight ? '#BE185D' : '#F472B6');
+
+      // Subtle grid
+      ctx2d.strokeStyle = isLight ? 'rgba(14,116,144,0.08)' : 'rgba(124,232,249,0.07)';
+      ctx2d.lineWidth = 1;
+      for (let x = 24; x < w; x += 28) {
+        ctx2d.beginPath(); ctx2d.moveTo(x, 0); ctx2d.lineTo(x, h); ctx2d.stroke();
+      }
+      for (let y = 24; y < h; y += 28) {
+        ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y); ctx2d.stroke();
+      }
+
+      // Neural wave reacting directly to mouse X/Y + overclock speed
+      tPhase += oc ? 0.095 : 0.038;
+      const ampBase = (oc ? 18 : 11) + (mouseIn ? (1 - mouseY) * 14 : 0);
+      const freq = (oc ? 0.042 : 0.025) + (mouseIn ? mouseX * 0.02 : 0);
+
+      for (let layer = 0; layer < 2; layer++) {
+        ctx2d.beginPath();
+        ctx2d.strokeStyle = layer === 0 ? primary : accent;
+        ctx2d.globalAlpha = layer === 0 ? 0.9 : 0.45;
+        ctx2d.lineWidth = layer === 0 ? 1.8 : 1.1;
+        for (let x = 0; x <= w; x += 3) {
+          const nx = x / w;
+          const distMouse = mouseIn ? Math.exp(-Math.pow((nx - mouseX) * 6, 2)) : 0.25;
+          const env = Math.sin(nx * Math.PI);
+          const y = h / 2
+            + Math.sin(x * freq + tPhase + layer * 1.4) * ampBase * env * (0.65 + distMouse * 0.9)
+            + Math.cos(x * freq * 2.1 - tPhase * 1.3) * (ampBase * 0.35) * env;
+          if (x === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
+        }
+        ctx2d.stroke();
+      }
+      ctx2d.globalAlpha = 1;
+
+      // Cursor Kiroshi target reticle
+      if (mouseIn) {
+        const cx = mouseX * w, cy = mouseY * h;
+        ctx2d.strokeStyle = accent;
+        ctx2d.lineWidth = 1.1;
+        ctx2d.beginPath(); ctx2d.arc(cx, cy, 13, tPhase, tPhase + Math.PI * 1.3); ctx2d.stroke();
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx - 19, cy); ctx2d.lineTo(cx - 8, cy);
+        ctx2d.moveTo(cx + 8, cy);  ctx2d.lineTo(cx + 19, cy);
+        ctx2d.moveTo(cx, cy - 19); ctx2d.lineTo(cx, cy - 8);
+        ctx2d.moveTo(cx, cy + 8);  ctx2d.lineTo(cx, cy + 19);
+        ctx2d.stroke();
+      }
+
+      // Click shockwave ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 3.8;
+        rp.alpha *= 0.92;
+        ctx2d.strokeStyle = accent;
+        ctx2d.globalAlpha = rp.alpha;
+        ctx2d.lineWidth = 1.6;
+        ctx2d.beginPath(); ctx2d.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2); ctx2d.stroke();
+        if (rp.alpha < 0.03) ripples.splice(i, 1);
+      }
+      ctx2d.globalAlpha = 1;
+
+      requestAnimationFrame(drawScope);
+    }
+    requestAnimationFrame(drawScope);
+
+    // =========================================================
+    // 3. MCP App Handshake & Server Synchronization
+    // =========================================================
+    const app = new App({ name: 'Lucy 2077 Cyberdeck', version: '1.3.0' }, {});
+
+    function showNotice(msg, isErr = false) {
+      const el = document.getElementById('noticeBar');
+      if (!msg) { el.classList.remove('show'); return; }
+      el.textContent = msg;
+      el.className = 'notice show' + (isErr ? ' err' : '');
+    }
+
+    function renderState(st) {
+      if (!st || !st.config) return;
+      state = st;
+      const cfg = st.config;
+      const oc = cfg.hudState === 'overclock';
+
+      const hdr = document.getElementById('hudHeader');
+      hdr.classList.toggle('overclock', oc);
+      document.getElementById('statusLabel').textContent = oc ? 'OVERCLOCK ⚡' : 'STANDBY 🌙';
+      document.getElementById('lastEventText').textContent =
+        `LAST EVENT: ${cfg.lastEvent || 'READY'}${cfg.lastEventTime ? ' @ ' + cfg.lastEventTime : ''}`;
+
+      document.getElementById('swSound').classList.toggle('on', !!cfg.soundEnabled);
+      document.getElementById('swToolSound').classList.toggle('on', !!cfg.toolSoundEnabled);
+      document.getElementById('swOverclock').classList.toggle('on', !!cfg.overclockHudEnabled);
+
+      const t = st.themes?.[selectedMode];
+      if (t) {
+        const setSlider = (id, valId, v) => {
+          const val = Number(v ?? 1).toFixed(2);
+          document.getElementById(id).value = val;
+          document.getElementById(valId).textContent = val;
+        };
+        setSlider('opHome', 'opHomeVal', t.home?.opacity);
+        setSlider('opChat', 'opChatVal', t.chat?.opacity);
+        setSlider('opHud',  'opHudVal',  t.chatColumn?.opacity);
+
+        const wpList = document.getElementById('wpList');
+        wpList.innerHTML = ['home', 'chat', 'chatColumn'].map(k => {
+          const item = t[k] || {};
+          const tag = item.isCustom ? ' [自定义]' : ' [默认动态]';
+          return `<div class="wp-item"><span>${k}${tag}</span><span class="wp-src">${item.src || '-'} (${item.sizeKb || 0} KB)</span></div>`;
+        }).join('');
+      }
+      if (st.notice) showNotice(st.notice, false);
+    }
+
+    async function callTool(name, args = {}) {
+      try {
+        const res = await app.callServerTool({ name, arguments: args });
+        if (res?.isError) {
+          showNotice(res.content?.[0]?.text || '操作失败', true);
+          return null;
+        }
+        if (res?.structuredContent) renderState(res.structuredContent);
+        return res;
+      } catch (err) {
+        showNotice('调用服务失败: ' + (err?.message || err), true);
+        return null;
+      }
+    }
+
+    app.ontoolresult = (result) => {
+      if (result?.structuredContent) renderState(result.structuredContent);
+    };
+    app.onhostcontextchanged = (ctx) => {
+      if (ctx?.theme) {
+        applyDocumentTheme(ctx.theme);
+        document.documentElement.dataset.theme = ctx.theme;
+      }
+      if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
+    };
+
+    await app.connect();
+    const hostCtx = app.getHostContext();
+    if (hostCtx?.theme) {
+      applyDocumentTheme(hostCtx.theme);
+      document.documentElement.dataset.theme = hostCtx.theme;
+      selectedMode = hostCtx.theme === 'light' ? 'light' : 'dark';
+      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === selectedMode));
+    }
+    if (hostCtx?.styles?.variables) applyHostStyleVariables(hostCtx.styles.variables);
+    await callTool('cyberdeck_get_state');
+
+    // =========================================================
+    // 4. Bind Interactive Controls
+    // =========================================================
+    document.querySelectorAll('.cyber-btn, .switch').forEach(el => {
+      el.addEventListener('mouseenter', () => playUiTone('hover'));
+    });
+
+    document.getElementById('btnUiAudio').addEventListener('click', (e) => {
+      uiAudioOn = !uiAudioOn;
+      e.target.textContent = uiAudioOn ? '面板悬停音: 开' : '面板悬停音: 关';
+      e.target.classList.toggle('active', uiAudioOn);
+      if (uiAudioOn) playUiTone('click');
+    });
+
+    document.getElementById('swSound').addEventListener('click', () => {
+      playUiTone('click');
+      callTool('cyberdeck_update_settings', { soundEnabled: !(state?.config?.soundEnabled) });
+    });
+    document.getElementById('swToolSound').addEventListener('click', () => {
+      playUiTone('click');
+      callTool('cyberdeck_update_settings', { toolSoundEnabled: !(state?.config?.toolSoundEnabled) });
+    });
+    document.getElementById('swOverclock').addEventListener('click', () => {
+      playUiTone('click');
+      callTool('cyberdeck_update_settings', { overclockHudEnabled: !(state?.config?.overclockHudEnabled) });
+    });
+
+    document.getElementById('btnToggleHud').addEventListener('click', () => {
+      playUiTone('pulse');
+      const next = isOverclock() ? 'standby' : 'overclock';
+      callTool('cyberdeck_update_settings', { hudState: next });
+      showNotice(next === 'overclock' ? '⚡ 已手动切至洋红超频态 HUD！' : '🌙 已切回冰青月光待机态 HUD！');
+    });
+
+    document.querySelectorAll('.sfx-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playUiTone('click');
+        callTool('cyberdeck_update_settings', { testSfx: btn.dataset.sfx });
+      });
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playUiTone('click');
+        selectedMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b === btn));
+        if (state) renderState(state);
+      });
+    });
+    document.querySelectorAll('.surf-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        playUiTone('click');
+        selectedSurface = btn.dataset.surf;
+        document.querySelectorAll('.surf-tab').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    // Opacity sliders (debounced live commit)
+    const bindOpacity = (id, valId, surface) => {
+      let timer = null;
+      const inp = document.getElementById(id);
+      inp.addEventListener('input', () => {
+        document.getElementById(valId).textContent = Number(inp.value).toFixed(2);
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          callTool('cyberdeck_set_opacity', { mode: selectedMode, surface, opacity: Number(inp.value) });
+        }, 160);
+      });
+    };
+    bindOpacity('opHome', 'opHomeVal', 'home');
+    bindOpacity('opChat', 'opChatVal', 'chat');
+    bindOpacity('opHud',  'opHudVal',  'chatColumn');
+
+    // Drag & drop + file picker inside iframe
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    async function handleFileObject(file) {
+      if (!file) return;
+      playUiTone('pulse');
+      showNotice(`正在导入 ${file.name}...`);
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      const b64 = btoa(bin);
+      await callTool('cyberdeck_upload_wallpaper', {
+        mode: selectedMode,
+        surface: selectedSurface,
+        filename: file.name,
+        dataBase64: b64,
+      });
+    }
+    dropzone.addEventListener('click', () => { playUiTone('click'); fileInput.click(); });
+    fileInput.addEventListener('change', () => { handleFileObject(fileInput.files?.[0]); fileInput.value = ''; });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFileObject(e.dataTransfer?.files?.[0]);
+    });
+
+    document.getElementById('btnWinPicker').addEventListener('click', () => {
+      playUiTone('click');
+      showNotice('已弹出 Windows 文件选择窗，请在系统弹窗中选择壁纸...');
+      callTool('cyberdeck_pick_wallpaper', { mode: selectedMode, surface: selectedSurface });
+    });
+
+    document.getElementById('btnRestore').addEventListener('click', () => {
+      playUiTone('pulse');
+      callTool('cyberdeck_restore_defaults');
+    });
+
+    // Periodic gentle sync so lastEvent / overclock HUD state updates live in side pane!
+    setInterval(() => {
+      callTool('cyberdeck_get_state');
+    }, 3000);
+  </script>
+</body>
+</html>

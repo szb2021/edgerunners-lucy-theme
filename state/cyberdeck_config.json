@@ -1,0 +1,8 @@
+{
+  "soundEnabled": true,
+  "toolSoundEnabled": true,
+  "overclockHudEnabled": true,
+  "hudState": "standby",
+  "lastEvent": "init",
+  "lastEventTime": ""
+}

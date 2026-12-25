@@ -1,0 +1,62 @@
+{
+  "id": "lucy-lunar-dark",
+  "label": "Lucy · Lunar Dream",
+  "mode": "dark",
+  "seeds": {
+    "background": "#080B16",
+    "foreground": "#E6EDF7",
+    "primary": "#7CE8F9",
+    "primaryForeground": "#06131C",
+    "codeForeground": "#FF7AC6",
+    "sidebar": "#0E132BF2",
+    "card": "#141B38E8",
+    "homeGlow": "#FF2E8842",
+    "border": "#7CE8F95E",
+    "cardBorder": "#FF2E8882",
+    "link": "#7CE8F9",
+    "success": "#5EEAD4",
+    "warning": "#FDE047",
+    "error": "#FB7185",
+    "sidebarStrong": "#0B0F24",
+    "cardStrong": "#182145",
+    "borderStrong": "#00F0FF96",
+    "cardBorderStrong": "#FF2E88B8"
+  },
+  "syntax": {
+    "comment": "#8192B8",
+    "punctuation": "#9BAAD0",
+    "property": "#7CE8F9",
+    "deleted": "#FB7185",
+    "inserted": "#5EEAD4",
+    "tag": "#F472B6",
+    "constant": "#C4B5FD",
+    "number": "#FDE68A",
+    "string": "#A7F3D0",
+    "attrName": "#C4B5FD",
+    "builtin": "#7DD3FC",
+    "operator": "#F472B6",
+    "variable": "#E6EDF7",
+    "attrValue": "#A7F3D0",
+    "keyword": "#F472B6",
+    "function": "#7CE8F9",
+    "className": "#DDD6FE",
+    "regex": "#F9A8D4"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/lucy-home-dark-hud.svg",
+      "rendering": "auto",
+      "opacity": 0.96
+    },
+    "chat": {
+      "src": "assets/lucy-chat-dark-live.svg",
+      "rendering": "auto",
+      "opacity": 0.68
+    },
+    "chatColumn": {
+      "src": "assets/lucy-chat-hud-dark-overclock.svg",
+      "rendering": "auto",
+      "opacity": 0.92
+    }
+  }
+}

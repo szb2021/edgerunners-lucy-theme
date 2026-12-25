@@ -1,0 +1,12 @@
+{
+  "name": "edgerunners-lucy",
+  "displayName": "Lucy · Lunar Dream",
+  "version": "1.3.0",
+  "description": "Cyberpunk: Edgerunners Lucy Dark & Light themes with animated live wallpapers, 2077 Kiroshi neural SFX hooks, Standby/Overclock HUD auto-switching, and an interactive side-pane Cyberdeck Console.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 Lucy 2077 义体控制台",
+    "帮我把这张图片换成露西主题的对话页壁纸",
+    "恢复露西主题默认的动态月面孤光壁纸"
+  ]
+}
