@@ -568,16 +568,25 @@
     requestAnimationFrame(drawScope);
 
     // =========================================================
-    // 3. MCP App Handshake & Server Synchronization
+    // 3. MCP App Handshake & Immediate Control Binding
     // =========================================================
-    const app = new App({ name: 'Lucy 2077 Cyberdeck', version: '1.3.0' }, {});
-
     function showNotice(msg, isErr = false) {
       const el = document.getElementById('noticeBar');
+      if (!el) return;
       if (!msg) { el.classList.remove('show'); return; }
       el.textContent = msg;
       el.className = 'notice show' + (isErr ? ' err' : '');
     }
+
+    window.addEventListener('error', (e) => {
+      showNotice('控制台脚本错误: ' + (e.message || e.error), true);
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      showNotice('控制台异步错误: ' + (e.reason?.message || e.reason), true);
+    });
+
+    const app = new App({ name: 'Lucy 2077 Cyberdeck', version: '1.3.1' }, {});
+    let mcpConnected = false;
 
     function renderState(st) {
       if (!st || !st.config) return;
@@ -617,6 +626,10 @@
     }
 
     async function callTool(name, args = {}) {
+      if (!mcpConnected) {
+        showNotice('正在与 MCP 服务建立神经连接，请稍候重试...', false);
+        return null;
+      }
       try {
         const res = await app.callServerTool({ name, arguments: args });
         if (res?.isError) {
@@ -642,19 +655,8 @@
       if (ctx?.styles?.variables) applyHostStyleVariables(ctx.styles.variables);
     };
 
-    await app.connect();
-    const hostCtx = app.getHostContext();
-    if (hostCtx?.theme) {
-      applyDocumentTheme(hostCtx.theme);
-      document.documentElement.dataset.theme = hostCtx.theme;
-      selectedMode = hostCtx.theme === 'light' ? 'light' : 'dark';
-      document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === selectedMode));
-    }
-    if (hostCtx?.styles?.variables) applyHostStyleVariables(hostCtx.styles.variables);
-    await callTool('cyberdeck_get_state');
-
     // =========================================================
-    // 4. Bind Interactive Controls
+    // 4. Bind Interactive Controls IMMEDIATELY (never blocked by await!)
     // =========================================================
     document.querySelectorAll('.cyber-btn, .switch').forEach(el => {
       el.addEventListener('mouseenter', () => playUiTone('hover'));
@@ -769,10 +771,23 @@
       callTool('cyberdeck_restore_defaults');
     });
 
-    // Periodic gentle sync so lastEvent / overclock HUD state updates live in side pane!
-    setInterval(() => {
-      callTool('cyberdeck_get_state');
-    }, 3000);
+    // Connect to host asynchronously AFTER controls are already live
+    try {
+      await app.connect();
+      mcpConnected = true;
+      const hostCtx = app.getHostContext();
+      if (hostCtx?.theme) {
+        applyDocumentTheme(hostCtx.theme);
+        document.documentElement.dataset.theme = hostCtx.theme;
+        selectedMode = hostCtx.theme === 'light' ? 'light' : 'dark';
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === selectedMode));
+      }
+      if (hostCtx?.styles?.variables) applyHostStyleVariables(hostCtx.styles.variables);
+      await callTool('cyberdeck_get_state');
+      setInterval(() => { callTool('cyberdeck_get_state'); }, 3000);
+    } catch (err) {
+      showNotice('连接 Antigravity MCP 宿主失败: ' + (err?.message || err), true);
+    }
   </script>
 </body>
 </html>
