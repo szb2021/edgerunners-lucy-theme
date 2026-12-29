@@ -30,9 +30,11 @@ DEFAULT_CFG = {
     "soundEnabled": True,
     "toolSoundEnabled": True,
     "overclockHudEnabled": True,
+    "hudEnabled": True,
     "hudState": "standby",
     "lastEvent": "init",
     "lastEventTime": "",
+    "savedHud": {},
 }
 
 
@@ -83,6 +85,43 @@ def play_sfx_async(wav_name):
         close_fds=True,
     )
     return True
+
+
+def set_hud_enabled(enabled: bool, cfg: dict):
+    saved = cfg.setdefault("savedHud", {})
+    oc = cfg.get("hudState") == "overclock"
+    defaults = {
+        "dark": {
+            "src": "assets/lucy-chat-hud-dark-overclock.svg" if oc else "assets/lucy-chat-hud-dark.svg",
+            "rendering": "auto",
+            "opacity": 0.92,
+        },
+        "light": {
+            "src": "assets/lucy-chat-hud-light-overclock.svg" if oc else "assets/lucy-chat-hud-light.svg",
+            "rendering": "auto",
+            "opacity": 0.90,
+        },
+    }
+    for mode in ("dark", "light"):
+        data = load_theme(mode)
+        wp = data.setdefault("wallpapers", {})
+        if not enabled:
+            if "chatColumn" in wp:
+                saved[mode] = wp.pop("chatColumn")
+                save_theme(mode, data)
+        else:
+            prev = saved.get(mode) or defaults[mode]
+            # Keep non-custom src synced with current standby/overclock state
+            src = str(prev.get("src", defaults[mode]["src"]))
+            if not src.startswith("assets/custom-"):
+                src = defaults[mode]["src"]
+            wp["chatColumn"] = {
+                "src": src,
+                "rendering": prev.get("rendering", "auto"),
+                "opacity": prev.get("opacity", defaults[mode]["opacity"]),
+            }
+            save_theme(mode, data)
+    cfg["hudEnabled"] = enabled
 
 
 def set_hud_mode(overclock: bool):
@@ -231,6 +270,7 @@ TOOLS = [
                 "soundEnabled": {"type": "boolean"},
                 "toolSoundEnabled": {"type": "boolean"},
                 "overclockHudEnabled": {"type": "boolean"},
+                "hudEnabled": {"type": "boolean"},
                 "hudState": {"type": "string", "enum": ["standby", "overclock"]},
                 "testSfx": {"type": "string", "enum": ["jack_in.wav", "ice_pulse.wav", "sync_complete.wav"]},
             },
@@ -313,15 +353,22 @@ def handle_tool_call(name, args):
         for k in ("soundEnabled", "toolSoundEnabled", "overclockHudEnabled"):
             if k in args:
                 cfg[k] = bool(args[k])
+        if "hudEnabled" in args:
+            en = bool(args["hudEnabled"])
+            set_hud_enabled(en, cfg)
+            cfg["lastEvent"] = "HUD Enabled" if en else "HUD Hidden"
         if "hudState" in args:
             oc = args["hudState"] == "overclock"
-            set_hud_mode(oc)
             cfg["hudState"] = "overclock" if oc else "standby"
+            if cfg.get("hudEnabled", True):
+                set_hud_mode(oc)
             cfg["lastEvent"] = "Manual Overclock" if oc else "Manual Standby"
         save_cfg(cfg)
         if "testSfx" in args:
             play_sfx_async(args["testSfx"])
         st = get_full_state()
+        if "hudEnabled" in args:
+            st["notice"] = "已开启义体边框 (HUD)。" if args["hudEnabled"] else "已关闭义体边框 (HUD)，对话区保持纯净。"
         return {
             "content": [{"type": "text", "text": "Cyberdeck settings updated."}],
             "structuredContent": st,
@@ -382,7 +429,7 @@ def handle_tool_call(name, args):
         dark = load_theme("dark")
         dark["wallpapers"] = {
             "home": {"src": "assets/lucy-home-dark-hud.svg", "rendering": "auto", "opacity": 0.96},
-            "chat": {"src": "assets/lucy-chat-dark-live.svg", "rendering": "auto", "opacity": 0.62},
+            "chat": {"src": "assets/lucy-chat-dark-live.svg", "rendering": "auto", "opacity": 0.68},
             "chatColumn": {"src": "assets/lucy-chat-hud-dark.svg", "rendering": "auto", "opacity": 0.92},
         }
         save_theme("dark", dark)
@@ -396,6 +443,8 @@ def handle_tool_call(name, args):
         save_theme("light", light)
 
         cfg = load_cfg()
+        cfg["hudEnabled"] = True
+        cfg["savedHud"] = {}
         cfg["hudState"] = "standby"
         cfg["lastEvent"] = "Restored Defaults"
         save_cfg(cfg)

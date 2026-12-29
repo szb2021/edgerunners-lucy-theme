@@ -26,6 +26,7 @@ DEFAULT_CFG = {
     "soundEnabled": True,
     "toolSoundEnabled": True,
     "overclockHudEnabled": True,
+    "hudEnabled": True,
     "hudState": "standby",
     "lastEvent": "init",
     "lastEventTime": "",
@@ -120,7 +121,7 @@ def main():
     now_str = datetime.now().strftime("%H:%M:%S")
 
     if event == "SessionStart":
-        if cfg.get("overclockHudEnabled"):
+        if cfg.get("hudEnabled", True) and cfg.get("overclockHudEnabled"):
             set_hud_mode(False)
         cfg["hudState"] = "standby"
         cfg["lastEvent"] = "SessionStart"
@@ -134,7 +135,7 @@ def main():
         if inv_num == 0:
             if cfg.get("soundEnabled"):
                 play_sfx_async("jack_in.wav")
-            if cfg.get("overclockHudEnabled"):
+            if cfg.get("hudEnabled", True) and cfg.get("overclockHudEnabled"):
                 set_hud_mode(True)
                 cfg["hudState"] = "overclock"
             cfg["lastEvent"] = "Jack-In (Prompt Sent)"
@@ -164,7 +165,7 @@ def main():
         return
 
     if event == "Stop":
-        if cfg.get("overclockHudEnabled"):
+        if cfg.get("hudEnabled", True) and cfg.get("overclockHudEnabled"):
             set_hud_mode(False)
         cfg["hudState"] = "standby"
         cfg["lastEvent"] = "Sync Complete"

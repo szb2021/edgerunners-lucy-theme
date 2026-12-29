@@ -333,6 +333,14 @@
 
       <div class="toggle-row">
         <div class="toggle-meta">
+          <span class="toggle-label">显示对话区义体边框（HUD / chatColumn）</span>
+          <span class="toggle-sub">随时一键关闭两侧脉冲轨道与底部神经插槽，保持纯净阅读区</span>
+        </div>
+        <button id="swHud" class="switch on" aria-label="HUD Border Toggle"></button>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-meta">
           <span class="toggle-label">AI 思考自动超频 HUD（洋红超频 ↔ 冰青待机）</span>
           <span class="toggle-sub">发送消息切洋红/荧黄高速扫描轨道，回复完切回冰青月光</span>
         </div>
@@ -602,6 +610,7 @@
 
       document.getElementById('swSound').classList.toggle('on', !!cfg.soundEnabled);
       document.getElementById('swToolSound').classList.toggle('on', !!cfg.toolSoundEnabled);
+      document.getElementById('swHud').classList.toggle('on', cfg.hudEnabled !== false);
       document.getElementById('swOverclock').classList.toggle('on', !!cfg.overclockHudEnabled);
 
       const t = st.themes?.[selectedMode];
@@ -618,6 +627,9 @@
         const wpList = document.getElementById('wpList');
         wpList.innerHTML = ['home', 'chat', 'chatColumn'].map(k => {
           const item = t[k] || {};
+          if (k === 'chatColumn' && cfg.hudEnabled === false) {
+            return `<div class="wp-item"><span>chatColumn [已关闭]</span><span class="wp-src">点击上方开关随时重新开启</span></div>`;
+          }
           const tag = item.isCustom ? ' [自定义]' : ' [默认动态]';
           return `<div class="wp-item"><span>${k}${tag}</span><span class="wp-src">${item.src || '-'} (${item.sizeKb || 0} KB)</span></div>`;
         }).join('');
@@ -676,6 +688,11 @@
     document.getElementById('swToolSound').addEventListener('click', () => {
       playUiTone('click');
       callTool('cyberdeck_update_settings', { toolSoundEnabled: !(state?.config?.toolSoundEnabled) });
+    });
+    document.getElementById('swHud').addEventListener('click', () => {
+      playUiTone('pulse');
+      const next = state?.config?.hudEnabled === false;
+      callTool('cyberdeck_update_settings', { hudEnabled: next });
     });
     document.getElementById('swOverclock').addEventListener('click', () => {
       playUiTone('click');
